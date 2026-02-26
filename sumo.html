@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Iftar Party</title>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+<style>
+body{text-align:center;font-family:Arial;background:linear-gradient(45deg,#ff758c,#ff7eb3);color:white;padding:20px;}
+button{padding:15px 25px;margin:10px;border:none;border-radius:30px;font-size:18px;cursor:pointer;transition:0.3s;}
+button:hover{transform:scale(1.2);}
+.yes{background:#4CAF50;}
+.no{background:#f44336;}
+textarea{width:90%;height:80px;border-radius:15px;padding:10px;}
+</style>
+</head>
+<body>
+
+<audio autoplay loop>
+<source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" type="audio/mp3">
+</audio>
+
+<h2 id="question">13th March Ashraf Sir er Iftar party, jano to?</h2>
+
+<div id="buttons">
+<button class="yes" onclick="firstAnswer('yes')">Yes</button>
+<button class="no" onclick="firstAnswer('no')">No</button>
+</div>
+
+<div id="opinionBox" style="display:none;">
+<p>Kn asba nah?</p>
+<textarea id="opinion"></textarea><br><br>
+<button onclick="submitOpinion()">Submit</button>
+</div>
+
+<button onclick="showAdmin()">Admin Panel</button>
+<div id="adminData"></div>
+
+<script>
+// 🔥 Firebase Config (তোমার config বসাও)
+const firebaseConfig = {
+  apiKey: "YOUR_KEY",
+  authDomain: "YOUR_DOMAIN",
+  projectId: "YOUR_PROJECT_ID",
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+
+let answers = [];
+
+function firstAnswer(ans){
+    answers.push("First Question: " + ans);
+    if(ans=="yes"){
+        document.getElementById("question").innerHTML = "Tmi zabae, party te?";
+    } else {
+        document.getElementById("question").innerHTML = "Tahole zene nao, 13 March e Ashraf Sir iftar party korbe. Tumi asbe party te?";
+    }
+    document.getElementById("buttons").innerHTML =
+    `<button class="yes" onclick="secondAnswer('yes')">Yes</button>
+     <button class="no" onclick="secondAnswer('no')">No</button>`;
+}
+
+function secondAnswer(ans){
+    answers.push("Second Question: " + ans);
+    if(ans=="yes"){
+        document.getElementById("question").innerHTML = "Okh, chole aso 🎉";
+        confetti();
+        saveData();
+        document.getElementById("buttons").style.display="none";
+    } else {
+        document.getElementById("question").innerHTML = "Kn asba nah?";
+        document.getElementById("buttons").style.display="none";
+        document.getElementById("opinionBox").style.display="block";
+    }
+}
+
+function submitOpinion(){
+    let opinion = document.getElementById("opinion").value;
+    answers.push("Opinion: " + opinion);
+    saveData(opinion);
+}
+
+function saveData(opinion=""){
+    db.collection("responses").add({
+        answers: answers,
+        opinion: opinion,
+        time: new Date()
+    });
+    alert("Saved!");
+}
+
+function showAdmin(){
+    db.collection("responses").get().then(snapshot=>{
+        let data="";
+        snapshot.forEach(doc=>{
+            data+=JSON.stringify(doc.data())+"<br><br>";
+        });
+        document.getElementById("adminData").innerHTML=data;
+    });
+}
+</script>
+
+</body>
+</html>
